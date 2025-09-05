@@ -13,7 +13,7 @@ function createTable(data) {
         if (obj) {
             txt += `<tr>` 
             // txt+= `<td>${obj.id}</td>`;
-            txt+= `<td>${obj.text}</td>`;
+            txt+= `<td>${obj.text}</td>`; 
             txt+= `<td>
                       <input type="checkbox" ${obj.isDone ? "checked" : ""} 
                         onchange="toggleTask(${obj.id}, this.checked)">
@@ -112,7 +112,7 @@ function searchTasks() {
     let filter = document.getElementById("search").value.toLowerCase();
     let rows = document.querySelectorAll("#myTable tr");
     rows.forEach(row => {
-        let text = row.cells[1].innerText.toLowerCase();
+        let text = row.cells[0].innerText.toLowerCase();
         row.style.display = text.includes(filter) ? "" : "none";
     });
 }
