@@ -12,7 +12,7 @@ function createTable(data) {
     for (let obj of data) {
         if (obj) {
             txt += `<tr>` 
-            txt+= `<td>${obj.id}</td>`;
+            // txt+= `<td>${obj.id}</td>`;
             txt+= `<td>${obj.text}</td>`;
             txt+= `<td>
                       <input type="checkbox" ${obj.isDone ? "checked" : ""} 
