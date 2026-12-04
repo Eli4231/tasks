@@ -5,3 +5,4 @@ node_modules
 .github
 Dockerfile
 .dockerignore
+compose.yaml
