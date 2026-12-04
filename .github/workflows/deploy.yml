@@ -1,0 +1,37 @@
+name: deploy
+
+# מתי זה רץ: רק ב-push לענף main
+on:
+  push:
+    branches: [main]
+
+# ל-workflow מותר רק לקרוא את הקוד
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # מחשב זמני של GitHub עם מעבד ARM, כמו השרת
+    runs-on: ubuntu-24.04-arm
+    steps:
+      # מוריד את הקוד מהריפו למחשב הזמני
+      - uses: actions/checkout@v7
+
+      # התחברות לדוקרהאב עם ה-secrets
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # מכין את כלי הבנייה (buildx)
+      - uses: docker/setup-buildx-action@v4
+
+      # בונה לפי ה-Dockerfile ומעלה לדוקרהאב עם שני תגים
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/tasks:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/tasks:${{ github.sha }}

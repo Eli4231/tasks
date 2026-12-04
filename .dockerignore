@@ -1,0 +1,7 @@
+# לא נכנס ל-image
+node_modules
+.git
+.gitignore
+.github
+Dockerfile
+.dockerignore
