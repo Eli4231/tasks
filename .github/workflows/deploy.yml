@@ -17,18 +17,6 @@ jobs:
       # מוריד את הקוד מהריפו למחשב הזמני
       - uses: actions/checkout@v7
 
-      # זמני: בודק את צורת ה-secrets בלי להדפיס את הערכים
-      - name: check secrets
-        env:
-          U: ${{ secrets.DOCKERHUB_USERNAME }}
-          T: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: |
-          bad=0
-          [ "$U" = "eli2121" ] || { echo "::error::DOCKERHUB_USERNAME is not exactly eli2121"; bad=1; }
-          case "$T" in dckr_pat_*) ;; *) echo "::error::DOCKERHUB_TOKEN does not start with dckr_pat_"; bad=1 ;; esac
-          case "$T" in *[!A-Za-z0-9_-]*) echo "::error::DOCKERHUB_TOKEN has spaces, newlines or other invalid characters"; bad=1 ;; esac
-          exit $bad
-
       # התחברות לדוקרהאב עם ה-secrets
       - uses: docker/login-action@v4
         with:
