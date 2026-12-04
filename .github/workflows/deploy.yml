@@ -35,3 +35,45 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/tasks:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/tasks:${{ github.sha }}
+
+  deploy:
+    # מתחיל רק אם build הצליח
+    needs: build
+    runs-on: ubuntu-latest
+    # שתי פריסות לא ירוצו במקביל
+    concurrency: deploy
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+    steps:
+      # צריך את compose.yaml מהריפו
+      - uses: actions/checkout@v7
+
+      # שומר את מפתח הפריסה ואת זהות השרת על המחשב הזמני
+      - name: setup ssh
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+
+      # מעתיק את compose.yaml לשרת
+      - name: copy compose file
+        run: |
+          ssh "$SSH_USER@$SSH_HOST" "mkdir -p ~/tasks-app"
+          scp compose.yaml "$SSH_USER@$SSH_HOST:tasks-app/compose.yaml"
+
+      # בשרת: כותב .env, מוריד את ה-image של ה-commit הזה, מחליף ובודק
+      - name: deploy
+        run: |
+          ssh "$SSH_USER@$SSH_HOST" "
+            set -e
+            cd ~/tasks-app
+            printf 'TAG=%s\nPORT=80\n' '${{ github.sha }}' > .env
+            docker compose pull
+            docker compose up -d --no-build
+            curl -fsS --retry 10 --retry-delay 2 --retry-all-errors http://localhost/t
+          "
